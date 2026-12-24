@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Maintenance — Coverza</title>
+    <meta name="referrer" content="no-referrer" />
 
     <style>
       * {
@@ -176,6 +177,69 @@
         color: var(--muted);
       }
 
+
+      .alternative {
+        max-width: 520px;
+        margin: 28px auto 0;
+        padding: 22px;
+        border: 1px solid rgba(108, 76, 243, 0.18);
+        border-radius: 20px;
+        background: rgba(108, 76, 243, 0.05);
+      }
+
+      .alternative h2 {
+        font-size: 1.05rem;
+        margin-bottom: 8px;
+        color: var(--ink);
+      }
+
+      .alternative p {
+        color: var(--muted);
+        font-size: 0.9rem;
+        line-height: 1.65;
+      }
+
+      .visit-link {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        margin-top: 16px;
+        min-height: 48px;
+        padding: 12px 24px;
+        border-radius: 12px;
+        background: var(--brand);
+        color: #ffffff;
+        text-decoration: none;
+        font-size: 0.95rem;
+        font-weight: 700;
+      }
+
+      .visit-link:hover {
+        background: var(--brand-dark);
+      }
+
+      .visit-link:focus-visible,
+      .stay-button:focus-visible {
+        outline: 3px solid var(--brand);
+        outline-offset: 4px;
+      }
+
+      .redirect-controls {
+        margin-top: 14px;
+      }
+
+      .stay-button {
+        border: 0;
+        background: transparent;
+        color: var(--brand-dark);
+        font: inherit;
+        font-size: 0.82rem;
+        font-weight: 600;
+        text-decoration: underline;
+        padding: 10px;
+        cursor: pointer;
+      }
+
       .status-row {
         margin: 34px auto 0;
         max-width: 520px;
@@ -280,6 +344,20 @@
           online as soon as possible.
         </p>
 
+
+        <div class="alternative">
+          <h2>Visit our sister site</h2>
+          <p>Please use our sister site, ConnectCover, while Coverza is undergoing maintenance.</p>
+          <a class="visit-link" id="connectcover-link" href="https://www.connectcover.cc/" rel="noreferrer">
+            Visit ConnectCover &rarr;
+          </a>
+          <div class="redirect-controls" id="redirect-controls" hidden>
+            <p id="redirect-announcement" role="status">You will be automatically redirected to www.connectcover.cc in 8 seconds.</p>
+            <p id="redirect-countdown" aria-hidden="true"></p>
+            <button type="button" class="stay-button" id="cancel-redirect">Stay on this page</button>
+          </div>
+        </div>
+
         <div class="status-row">
           <div class="status">
             <strong>Secure systems</strong>
@@ -304,5 +382,39 @@
         </p>
       </section>
     </main>
+
+    <script>
+      (function () {
+        var link = document.getElementById("connectcover-link");
+        var controls = document.getElementById("redirect-controls");
+        var announcement = document.getElementById("redirect-announcement");
+        var countdown = document.getElementById("redirect-countdown");
+        var cancel = document.getElementById("cancel-redirect");
+        var deadline = Date.now() + 8000;
+
+        controls.hidden = false;
+        announcement.textContent = "You will be automatically redirected to www.connectcover.cc.";
+        function updateCountdown() {
+          var remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+          countdown.textContent = "Redirecting in " + remaining + (remaining === 1 ? " second..." : " seconds...");
+        }
+        updateCountdown();
+
+        var ticker = window.setInterval(updateCountdown, 200);
+        var timer = window.setTimeout(function () {
+          window.clearInterval(ticker);
+          // Use a fixed destination; do not send any Coverza paths or query parameters.
+          window.location.replace(link.href);
+        }, 8000);
+
+        cancel.addEventListener("click", function () {
+          window.clearTimeout(timer);
+          window.clearInterval(ticker);
+          countdown.textContent = "";
+          announcement.textContent = "Automatic redirect cancelled. You can still visit ConnectCover using the link above.";
+          cancel.hidden = true;
+        });
+      })();
+    </script>
   </body>
 </html>
